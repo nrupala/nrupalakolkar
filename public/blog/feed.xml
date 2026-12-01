@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-11-30</updated>
+  <updated>2026-12-01</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Crash That Left No Evidence</title>
+    <link href="https://nrupalakolkar.com/blog/the-crash-that-left-no-evidence"/>
+    <id>https://nrupalakolkar.com/blog/the-crash-that-left-no-evidence</id>
+    <updated>2026-12-01</updated>
+    <summary>The app died on the screen, in full view, and left nothing behind - no log, no crash record, no evidence. The standard that came out of that silence now governs every build I ship.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Tester Who Was Told to Prove It Wrong</title>
     <link href="https://nrupalakolkar.com/blog/the-tester-who-was-told-to-prove-it-wrong"/>
