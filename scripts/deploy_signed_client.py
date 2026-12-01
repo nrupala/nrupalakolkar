@@ -23,6 +23,7 @@ ENDPOINT = os.environ.get(
 
 
 def load_token(args):
+    """Resolve the deploy-sign request token: the DEPLOY_SIGN_TOKEN environment variable first, then the --token-file path or ~/.config/deploy-sign/token; return None when no source yields a token."""
     if os.environ.get("DEPLOY_SIGN_TOKEN"):
         return os.environ["DEPLOY_SIGN_TOKEN"].strip()
     path = args.token_file or os.path.expanduser("~/.config/deploy-sign/token")
@@ -34,6 +35,7 @@ def load_token(args):
 
 
 def call(method, url, token, payload=None):
+    """Make one JSON request to the site-integrity worker with the sign-token header and return (status, parsed body); an HTTP error returns its status with the parsed error body, or a generic error body when that body does not parse."""
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
         "Content-Type": "application/json", "x-sign-token": token,
@@ -49,6 +51,7 @@ def call(method, url, token, payload=None):
 
 
 def main():
+    """Request a signed deploy certificate for a worker: submit the sign request (hashing the --file contents when given), then poll every 10 seconds until the signer signs (exit 0), refuses (exit 2), or the timeout expires (exit 3)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("worker")
     ap.add_argument("--repo", default=None)

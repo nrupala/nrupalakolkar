@@ -36,6 +36,7 @@ SHELL_MARKERS = ("$(", "`", "&&", "||", "sudo ", "rm -", "curl ", "wget ", "| sh
 
 
 def check(task):
+    """Validate a task object against the FLOWS menu: refuse forbidden command-like keys, unknown flow types, missing or extra fields, and field values carrying shell markers; return the list of problems, empty when the task is a defined flow, completely specified."""
     problems = []
     if not isinstance(task, dict):
         return ["task is not a JSON object"]
@@ -61,6 +62,7 @@ def check(task):
 
 
 def main():
+    """Load the task JSON file named on the command line and print REFUSED with each problem, returning 1 when check() finds any; otherwise print OK and return 0. Bad usage returns 2."""
     if len(sys.argv) != 2:
         print("usage: python3 defined_flow_check.py task.json")
         return 2

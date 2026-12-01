@@ -18,7 +18,19 @@ public/             static pages, served directly
 src/index.ts        Worker: serves assets + handles POST /contact, /api/notify, /api/book-order
 apps-script/Code.gs Google Apps Script Web App (Sheet append + email) -- deploy separately
 wrangler.toml       Worker + Static Assets + KV + Apps Script config
+scripts/            repo tooling: inline_script_check.py (inline-script parse gate,
+                    with --self-test) and deploy_signed_client.py (signed-deploy
+                    certificate client for the site-integrity Worker)
+tools/              page generators: build-bench-page.py renders public/bench,
+                    build-ops-log-page.py renders public/ops-log
 ```
+
+The remaining public pages are served the same way from `public/`: `credentials.html`,
+`selected-works.html`, `consulting.html`, `partner.html`, `changelog.html`,
+`privacy.html`, `terms.html`, `card/`, `companylogs/`, `oid-course/`, `selfcare/`,
+`bench/`, `ops-log/`, and the `blog/` tree (each blog post folder may carry a
+companion check script, e.g. `deploy_touch_check.py`, documented by its own
+module docstring).
 
 `html_handling` maps clean paths to files: `/` -> `index.html`, `/books` -> `books.html`, `/town` -> `town.html`, etc.
 
@@ -39,6 +51,17 @@ The same referral page also runs at `devinfo.dev/town`, `aimlds.org/town`, and `
 On submit, every form (`/contact`, `/api/notify`, `/api/book-order`):
 1. Is written to the **`SUBMISSIONS` KV namespace first (durable)** — nothing is ever silently lost.
 2. Is then forwarded (best-effort) to a **Google Apps Script Web App** that appends a row to the linked **Google Sheet** (a tab per form type) **and emails Nrupal**.
+
+The contact form carries two behaviours the other forms do not:
+
+- **Spam trap (no third-party service):** a honeypot field plus a submission-timing
+  check. Suspected bots are silently dropped while being told the submission
+  succeeded; only likely-human submissions reach KV. A missing timestamp is
+  accepted — the honeypot remains the trap in that case.
+- **Optional attachments:** the browser base64-encodes up to 3 files into the same
+  JSON body (no separate endpoint). The Worker stores the bytes in KV under
+  `contact-file:<ref>:<n>` keys; the submission record and the forwarded copy
+  carry only file names and sizes, with a note appended to the message.
 
 The email + Sheet live in Apps Script (Gmail-backed), so there is no dependency on the dead free-tier MailChannels path. The forward is best-effort: until `APPSCRIPT_URL` / `APPSCRIPT_SECRET` are set (or if the forward ever fails), the submission is still safely in KV —
 

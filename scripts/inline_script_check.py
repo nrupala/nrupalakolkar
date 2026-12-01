@@ -224,6 +224,7 @@ def check_html_file(path, text, node):
 # --------------------------------------------------------------------------
 
 def collect_files(paths):
+    """Expand file and directory arguments into the sorted list of scannable files, skipping SKIP_DIRS while walking directories, and return it together with the list of paths that do not exist."""
     files, missing = [], []
     for p in paths:
         if os.path.isfile(p):
@@ -241,6 +242,7 @@ def collect_files(paths):
 
 
 def scan(paths):
+    """Run the checks over the given paths: the swallow-pattern scan on JS and HTML files, plus the node parse check on HTML inline scripts; return the files scanned, findings, not-run notes, missing paths, and the node binary found, if any."""
     files, missing = collect_files(paths)
     findings, not_run = [], []
     node = shutil.which("node")
@@ -267,6 +269,7 @@ def scan(paths):
 
 
 def exit_code_for(result):
+    """Map a scan result to an exit code: 2 when findings exist, 3 when a path was missing, a sub-check could not run, or nothing was scanned, and 0 when clean."""
     if result["findings"]:
         return EXIT_FINDINGS
     if result["missing"] or result["not_run"] or not result["files_scanned"]:
@@ -275,6 +278,7 @@ def exit_code_for(result):
 
 
 def report(result, as_json):
+    """Print a scan result as JSON (files-scanned count, node, findings, not-run notes, missing paths, exit code) when as_json is set, otherwise as human-readable FINDING and NOT RUN lines ending in a SUMMARY line."""
     if as_json:
         print(json.dumps({
             "files_scanned": len(result["files_scanned"]),
@@ -330,6 +334,7 @@ export default {
 
 
 def self_test():
+    """Run the checker against a known-bad and a known-good sample worker written into a temp directory, and return 0 only when the bad sample exits 2 and the good sample exits 0."""
     ok = True
     with tempfile.TemporaryDirectory() as td:
         bad = os.path.join(td, "bad-worker.js")
@@ -357,6 +362,7 @@ def self_test():
 
 
 def main(argv):
+    """Parse argv for paths and the --self-test, --json, and --help flags, run the scan or self-test, print the report, and return the resulting exit code; no paths given is an error (exit 3)."""
     args = [a for a in argv if not a.startswith("--")]
     as_json = "--json" in argv
     if "--self-test" in argv:

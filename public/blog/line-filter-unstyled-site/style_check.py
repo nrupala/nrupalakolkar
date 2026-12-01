@@ -17,6 +17,7 @@ PAGES = [
 ]
 
 def fetch(url):
+    """Fetch a URL with curl (30-second limit) and return the HTTP status code and the body, split apart from the status line curl appends to its output."""
     out = subprocess.run(
         ["curl", "-sS", "--max-time", "30", "-w", "\n%{http_code}", url],
         capture_output=True, text=True)

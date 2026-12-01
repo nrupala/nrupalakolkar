@@ -34,6 +34,7 @@ import sys
 
 
 def load_frozen(path):
+    """Load a frozen-sources file into a tag-to-reason dict, skipping blank lines and #-comments; a tag given with no reason is recorded with the reason 'frozen'."""
     frozen = {}
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -46,6 +47,7 @@ def load_frozen(path):
 
 
 def row_sources(row):
+    """Return a dataset row's source tags as a list of text values: the list itself when source is a list, a one-item list for a single value, and an empty list when absent."""
     src = row.get("source", "")
     if isinstance(src, list):
         return [str(s) for s in src]
@@ -53,6 +55,7 @@ def row_sources(row):
 
 
 def gate(path, frozen):
+    """Scan a JSONL dataset against the frozen tags, returning the scanned row count and a finding for each invalid-JSON line and each row whose source touches a frozen tag."""
     findings = []
     total = 0
     with open(path, encoding="utf-8") as fh:
@@ -75,6 +78,7 @@ def gate(path, frozen):
 
 
 def rebuild_proof(before_path, after_path, frozen):
+    """Prove a rebuild was removal-only: every surviving line must match a line of the original byte-for-byte and in order, and the rebuilt dataset must gate clean against the frozen tags; prints the before/after/removed counts."""
     findings = []
     with open(before_path, encoding="utf-8") as fh:
         before = [ln for ln in fh if ln.strip()]
@@ -111,6 +115,7 @@ def rebuild_proof(before_path, after_path, frozen):
 
 
 def main(argv):
+    """Dispatch on argv: gate mode (dataset plus frozen file) or --rebuild-proof mode (before, after, frozen file), returning the report's exit code; any other argument shape exits with the usage text."""
     if len(argv) == 5 and argv[1] == "--rebuild-proof":
         frozen = load_frozen(argv[4])
         findings = rebuild_proof(argv[2], argv[3], frozen)
@@ -124,6 +129,7 @@ def main(argv):
 
 
 def report(findings):
+    """Print each finding followed by a closing count, or 'gate clean' when there are none; return 1 when findings exist and 0 otherwise."""
     for f in findings:
         print(" -", f)
     print(f"{len(findings)} finding(s)" if findings else "gate clean")

@@ -18,22 +18,41 @@ export interface Env {
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" } as const;
 
+/**
+ * Build a JSON Response carrying the given data, with the JSON content-type header and the given
+ * HTTP status (default 200).
+ */
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
+/**
+ * Generate a submission reference id from the current time and a random suffix, both encoded in
+ * base 36.
+ */
 function rid(): string {
   return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 }
 
+/**
+ * Coerce a form value to text, trim it, and truncate it to at most max characters (default 2000);
+ * null and undefined become empty text.
+ */
 function clean(v: unknown, max = 2000): string {
   return String(v ?? "").trim().slice(0, max);
 }
 
+/**
+ * Apply the site's loose email check: between 3 and 254 characters, contains an @ sign, and
+ * contains no whitespace.
+ */
 function looksLikeEmail(v: string): boolean {
   return v.length >= 3 && v.length <= 254 && v.includes("@") && !/\s/.test(v);
 }
 
+/**
+ * Parse the request body as a JSON object; return an empty object when the body cannot be parsed.
+ */
 async function readJson(request: Request): Promise<Record<string, unknown>> {
   try {
     return (await request.json()) as Record<string, unknown>;
@@ -44,6 +63,11 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
 
 // Best-effort forward to Apps Script (Sheet append + email). Never throws;
 // the submission is already durable in KV.
+/**
+ * Forward a stored submission record to the Apps Script web app (Sheet append plus notification
+ * email), adding the shared secret; do nothing when no Apps Script URL is configured, and never
+ * throw, because the KV copy is already durable.
+ */
 async function forward(env: Env, record: Record<string, unknown>): Promise<void> {
   if (!env.APPSCRIPT_URL) return;
   try {
@@ -57,6 +81,11 @@ async function forward(env: Env, record: Record<string, unknown>): Promise<void>
   }
 }
 
+/**
+ * Handle a launch-notify signup: validate the email, store the record in KV under a notify: key,
+ * forward it to Apps Script, and return ok; an implausible email gets a 400 invalid_email
+ * response.
+ */
 async function handleNotify(request: Request, env: Env): Promise<Response> {
   const b = await readJson(request);
   const email = clean(b.email, 254);
@@ -74,6 +103,11 @@ async function handleNotify(request: Request, env: Env): Promise<Response> {
   return json({ ok: true });
 }
 
+/**
+ * Handle a book order: require a name, a plausible email, and an address, store the order in KV
+ * under an order: key, forward it to Apps Script, and return ok with the reference; missing fields
+ * get a 400 missing_fields response.
+ */
 async function handleOrder(request: Request, env: Env): Promise<Response> {
   const b = await readJson(request);
   const name = clean(b.name, 200);
@@ -101,6 +135,11 @@ async function handleOrder(request: Request, env: Env): Promise<Response> {
   return json({ ok: true, ref });
 }
 
+/**
+ * Handle a contact-form submission: silently drop honeypot and timing-trap spam while reporting
+ * success, validate name, email, and message, store up to three base64 attachments in KV under
+ * contact-file: keys, store the record under a contact: key, forward it, and return ok.
+ */
 async function handleContact(request: Request, env: Env): Promise<Response> {
   const b = await readJson(request);
   const name = clean(b.name, 200);

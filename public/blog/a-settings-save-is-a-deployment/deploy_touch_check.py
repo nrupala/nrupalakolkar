@@ -41,6 +41,7 @@ import sys
 
 
 def check_surfaces(path):
+    """Check a surfaces.csv file: count applicable rows and return a problem for each that is neither verified nor waived with a named waived_by; unknown or blank statuses also count as problems."""
     problems = []
     rows = 0
     with open(path, newline="", encoding="utf-8") as fh:
@@ -64,6 +65,7 @@ def check_surfaces(path):
 
 
 def check_touches(path):
+    """Check a touches.csv file: return a problem for each production touch that lacks a declaration recorded before it or a certificate recorded after it."""
     problems = []
     rows = 0
     with open(path, newline="", encoding="utf-8") as fh:
@@ -80,6 +82,7 @@ def check_touches(path):
 
 
 def main(argv):
+    """Run both checks for the two CSV paths in argv (a '-' path skips that check), print every problem found, and return 1 when any problem exists, 0 when clean, and 2 on bad usage."""
     if len(argv) != 3:
         print(__doc__)
         return 2

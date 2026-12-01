@@ -19,6 +19,7 @@ if not os.path.exists(BENCH):  # staging fallback outside the site repo
     BENCH = os.path.expanduser("~/workspace/ops-log/site/bench-ref.html")
 
 def read_csv(name):
+    """Read one ops-log CSV file from the CSV directory and return its rows as a list of dicts keyed by the header row."""
     with open(os.path.join(CSV_DIR, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -44,6 +45,7 @@ PUBLIC_NOTES = {
 }
 
 def status_cell(status):
+    """Render a listing status as a labelled span: a GREEN status becomes 'Live - verified', known in-motion and negative keywords map to their public labels with warn or bad styling, and anything else is shown escaped with warn styling."""
     s = status.upper()
     if s.startswith("GREEN"):
         return '<span class="ok">Live — verified</span>'
@@ -59,6 +61,7 @@ def status_cell(status):
     return f'<span class="warn">{html.escape(status)}</span>'
 
 def main():
+    """Build the Operations Log page from submissions.csv and releases.csv: count green, in-motion, and not-yet listings and soaking releases, render both boards using the bench page's style block, write the output file, and print the counts."""
     subs = read_csv("submissions.csv")
     rels = read_csv("releases.csv")
     bench_html = open(BENCH, encoding="utf-8").read() if os.path.exists(BENCH) else ""

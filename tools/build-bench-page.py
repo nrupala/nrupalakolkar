@@ -35,10 +35,12 @@ def clean(text: str) -> str:
 
 
 def esc(text: object) -> str:
+    """HTML-escape a value (coerced to text, quotes included) for safe interpolation into the generated page."""
     return html.escape(str(text), quote=True)
 
 
 def section(text: str, start: str, end: str | None = None) -> str:
+    """Return the slice of text from the start marker up to the end marker, or to the end of the text when no end marker is given or found; return empty when the start marker is absent."""
     i = text.find(start)
     if i < 0:
         return ""
@@ -47,20 +49,24 @@ def section(text: str, start: str, end: str | None = None) -> str:
 
 
 def first(pattern: str, text: str, default: str = "Not yet measured") -> str:
+    """Return the cleaned first capture group of the pattern's first match in the text, or the default ('Not yet measured') when the pattern does not match."""
     m = re.search(pattern, text, flags=re.I | re.S)
     return clean(m.group(1)) if m else default
 
 
 def int_first(pattern: str, text: str) -> str:
+    """Return the raw first capture group of the pattern's first match in the text, or 'Not yet measured' when the pattern does not match."""
     m = re.search(pattern, text, flags=re.I | re.S)
     return m.group(1) if m else "Not yet measured"
 
 
 def split_row(line: str) -> list[str]:
+    """Split one Markdown table line into cleaned cell values, dropping the outer pipe characters."""
     return [clean(cell) for cell in line.strip().strip("|").split("|")]
 
 
 def table_rows(segment: str) -> list[list[str]]:
+    """Collect the pipe-led lines of a Markdown table segment as cleaned cell lists, skipping only the all-dashes separator row; the header row is kept and callers drop it."""
     rows: list[list[str]] = []
     for line in segment.splitlines():
         if not line.lstrip().startswith("|"):
@@ -73,6 +79,7 @@ def table_rows(segment: str) -> list[list[str]]:
 
 
 def source_stamp(path: Path) -> str:
+    """Format a source file's modification time in local (America/Edmonton) time, or report the source missing at build time when the path does not exist."""
     if not path.exists():
         return "source missing at build time"
     dt = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
@@ -80,6 +87,7 @@ def source_stamp(path: Path) -> str:
 
 
 def parse_skills(baseline: str) -> list[tuple[str, str]]:
+    """Parse the baseline's skill-usage table (its section 2) into (skill name, log-line count) pairs taken from the numbered rows."""
     seg = section(baseline, "## 2. Skill usage", "## 3. Distillation candidates")
     out: list[tuple[str, str]] = []
     for line in seg.splitlines():
@@ -90,6 +98,7 @@ def parse_skills(baseline: str) -> list[tuple[str, str]]:
 
 
 def parse_distilled(baseline: str) -> list[tuple[str, str, str]]:
+    """Parse the baseline's already-distilled exemplars table into (repeated action, local form, founding evidence) triples, skipping the header row."""
     seg = section(
         baseline,
         "**Already distilled (exemplars, with their founding evidence):**",
@@ -104,6 +113,7 @@ def parse_distilled(baseline: str) -> list[tuple[str, str, str]]:
 
 
 def parse_open_candidates(baseline: str) -> list[tuple[str, str]]:
+    """Parse the baseline's open distillation candidates into (candidate name, proposed local form) pairs, using the 'Proposed local form' text when present and falling back to a truncated chunk of the candidate's own text."""
     seg = section(baseline, "**Open candidates", "## 4. Six-dimension coverage")
     flat = re.sub(r"\s+", " ", seg)
     matches = list(re.finditer(r"\d+\.\s+\*\*(.+?)\*\*", flat))
@@ -119,6 +129,7 @@ def parse_open_candidates(baseline: str) -> list[tuple[str, str]]:
 
 
 def parse_not_measured(baseline: str) -> list[tuple[str, str, str]]:
+    """Parse the baseline's NOT-MEASURED register (its section 5) into (number, item, captured-by) triples from rows with at least four cells, skipping the header row."""
     seg = section(baseline, "## 5. NOT-MEASURED register", "\n---")
     rows = table_rows(seg)
     out: list[tuple[str, str, str]] = []
@@ -129,12 +140,14 @@ def parse_not_measured(baseline: str) -> list[tuple[str, str, str]]:
 
 
 def experiment_block(runlog: str, exp: str) -> str:
+    """Extract one experiment's RUN-LOG block, from its heading to the next experiment heading, section heading, or end of file; empty when the heading is absent."""
     m = re.search(rf"^### {exp}\b.*?(?=^### E\d|^## |\Z)", runlog,
                   flags=re.M | re.S)
     return m.group(0) if m else ""
 
 
 def experiment_state(runlog: str, exp: str) -> tuple[str, str]:
+    """Report an experiment's state from the RUN-LOG: its pre-registered pass criterion, plus a logged verdict when a dated result section names the experiment with an explicit Verdict or Result line; otherwise a pre-registered, no-result state, noting the E4 GPU-arm deferral when the block records it."""
     block = experiment_block(runlog, exp)
     criterion = first(r"\*\*Pass \(brief §4\):\*\*\s*(.+?)(?:\n- |\n\n|\Z)", block,
                       "Criterion not found in RUN-LOG")
@@ -202,6 +215,7 @@ def swimlane_spend(rounds: list[tuple[str, str]]) -> tuple[str, str] | None:
 
 
 def render(args: argparse.Namespace) -> str:
+    """Render the complete Bench Telemetry HTML page from the baseline, spec, RUN-LOG, and round-results files named in args, taking every value from those records and labelling anything they do not support 'Not yet measured'."""
     baseline_path = Path(args.baseline).expanduser()
     spec_path = Path(args.spec).expanduser()
     runlog_path = Path(args.run_log).expanduser()
@@ -428,6 +442,7 @@ footer {{ border-top:1px solid var(--border); margin-top:40px; padding-top:18px;
 
 
 def main() -> int:
+    """Parse the generator's arguments (source paths defaulting to the canonical workspace records, output defaulting to public/bench/index.html), write the rendered page, print its byte size, and return 0."""
     home = Path.home()
     repo_root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__)

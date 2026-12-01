@@ -43,6 +43,7 @@ def judge(surface: str, text: str) -> tuple[str, str]:
 
 
 def check_corpus(path: str) -> int:
+    """Run a corpus CSV through judge() on every named surface and return 1 when any row's class or cited reason is wrong, a benign twin does not stay clean, or two surfaces disagree on the same input; otherwise return 0."""
     findings: list[str] = []
     by_input: dict[str, dict[str, str]] = defaultdict(dict)
 

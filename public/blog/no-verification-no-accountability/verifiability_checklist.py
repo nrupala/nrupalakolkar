@@ -28,6 +28,7 @@ OK_EVIDENCE = {"behaviour"}
 
 
 def main(argv):
+    """Check each claim row in the CSV named in argv: a claim fails unless its evidence is observed behaviour, it was verified independently of its builder, and it was checked against the live system; print the failures and return 1 when any claim is not verifiable, 2 on bad usage."""
     if len(argv) != 2:
         print(__doc__)
         return 2
