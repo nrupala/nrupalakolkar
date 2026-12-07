@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-06</updated>
+  <updated>2026-12-07</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>774 Tests Passed. Then the Footnotes Failed.</title>
+    <link href="https://nrupalakolkar.com/blog/774-tests-passed-then-the-footnotes-failed"/>
+    <id>https://nrupalakolkar.com/blog/774-tests-passed-then-the-footnotes-failed</id>
+    <updated>2026-12-07</updated>
+    <summary>Seven hundred and seventy-four tests passed, the code was clean, and an independent tester could find nothing wrong. Then the gate failed the product on its documentation — thirty-six warnings and a list that did not add up.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Second Read</title>
     <link href="https://nrupalakolkar.com/blog/the-second-read"/>
