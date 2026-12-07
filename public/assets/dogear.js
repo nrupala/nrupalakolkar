@@ -1,4 +1,4 @@
-/* dogear reader v1.1.0 — Document in, place kept, resume anywhere.
+/* dogear reader v1.1.1 — Document in, place kept, resume anywhere.
    Owned by 2351485 ALBERTA INC. (https://nrupalakolkar.com) · Built with Muse by Meta (https://muse.ai/join) · https://getdogear.app.
    Self-contained embed: drop this file in a <script> tag (or inline it), then put
    <div data-dogear></div> where the reader should mount. Optional attributes:
@@ -29,6 +29,18 @@
    reader falls back to the device voice — and says so on its face:
    the device voice does NOT read in the background, and the embed
    never claims it does.
+
+   WHAT'S NEW IN v1.1.1 — the fallback is a NOTICE, not a whisper.
+   v1.1.0 announced a failed pack download only in the small
+   status line, and the listener it happened to (the owner, on
+   his own blog) never saw it as a message: the pack download
+   itself gave up on the first dropped connection besides.
+   v1.1.1 pairs the app's rebuilt downloader (chunked, resumable,
+   retried — the download survives the connection) with an
+   unmistakable notice box on the reader's face: the pack did
+   not download, you are hearing the device voice, it stops at
+   the lock screen — and a "Try the voice pack again" button
+   that resumes the download from the bytes already kept.
 
    ================= THE VOICE-ENGINE INTERFACE =================
    The player never speaks to a speech API directly. It speaks to
@@ -109,6 +121,11 @@ var CSS=
 +'.dg-fill{display:block;height:100%;width:0;background:var(--dg-accent,#6ff2dc);transition:width .25s ease;}'
 +'.dg-sub{display:flex;justify-content:space-between;gap:.6rem;margin-top:.45rem;font-size:.7rem;color:var(--dg-dim,rgba(190,225,220,.55));}'
 +'.dg-sub a{color:var(--dg-accent,#6ff2dc);text-decoration:none;border-bottom:1px dotted var(--dg-ring,rgba(111,242,220,.4));}'
++'.dg-notice{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;font-size:.85rem;line-height:1.45;color:var(--dg-ink,#e9f2f1);background:var(--dg-bg,#081322);border:1px solid var(--dg-accent,#6ff2dc);border-radius:10px;padding:.55rem .8rem;}'
++'.dg-notice[hidden]{display:none;}'
++'.dg-retry{font:inherit;font-weight:700;color:var(--dg-play-ink,#042a28);background:var(--dg-accent,#6ff2dc);border:0;border-radius:999px;padding:.35rem .9rem;cursor:pointer;}'
++'.dg-retry:hover{filter:brightness(1.07);}'
++'.dg-retry:focus-visible{outline:2px solid var(--dg-accent,#6ff2dc);outline-offset:2px;}'
 +'.dg-sent.dg-on{background:var(--dg-hi,rgba(111,242,220,.14));border-radius:3px;}'
 +'@media (prefers-reduced-motion:reduce){.dg-fill{transition:none;}}';
 
@@ -125,7 +142,9 @@ var ROW=
 +'<div class="dg-progress" aria-hidden="true"><span class="dg-fill"></span></div>'
 +'</div>'
 +'<div class="dg-sub"><span class="dg-status">document in, place kept, resume anywhere</span>'
-+'<a href="'+HOME+'" target="_blank" rel="noopener">getdogear.app</a></div>';
++'<a href="'+HOME+'" target="_blank" rel="noopener">getdogear.app</a></div>'
++'<div class="dg-notice" role="alert" hidden><span class="dg-notice-text"></span>'
++'<button type="button" class="dg-retry">Try the voice pack again</button></div>';
 
 /* ================= engine: 'system' — the device voice =================
    v1.0.7's speech, kept whole behind the interface: English-voice
@@ -287,6 +306,17 @@ function getPackEngine(){
       }
     },
     onProgress:function(cb){progressCb=cb;},
+    /* Clear a latched load failure so the next load() really
+       tries again: failAll latches `failed`, and without this
+       door a retry would be refused by the latch before the
+       player page ever hears of it. The frame and its ready
+       state survive — only the failure is forgotten. The
+       download itself resumes from the chunks the shelf
+       client kept, so a retry is a continuation, not a
+       restart. */
+    reset:function(){
+      failed=null;preparing=false;prepared=false;clearTimers();
+    },
     setControlSink:function(fn){controlSink=fn;},
     setTrack:function(title,site){
       post({type:'track',title:String(title||'DogEar'),site:String(site||'')});
@@ -349,7 +379,10 @@ function init(mount){
       voiceSel=mount.querySelector('.dg-voicesel'),
       rateSel=mount.querySelector('.dg-speed'),
       fill=mount.querySelector('.dg-fill'),
-      statusEl=mount.querySelector('.dg-status');
+      statusEl=mount.querySelector('.dg-status'),
+      noticeEl=mount.querySelector('.dg-notice'),
+      noticeText=mount.querySelector('.dg-notice-text'),
+      retryBtn=mount.querySelector('.dg-retry');
 
   var select=mount.getAttribute('data-dogear-select')||'h1,h2,p,li';
   var excl=mount.getAttribute('data-dogear-exclude')||'.dg,.share-row,.news-box,.crumbs,aside,.disclaimer,.meta,.refs,.related';
@@ -458,6 +491,7 @@ function init(mount){
   function applyVoice(val,restart){
     var parts=String(val||'').split(':');
     var eid=parts[0]==='system'?'system':'pack';
+    if(eid==='pack')hidePackNotice();
     engine=engines[eid];
     voiceId=(eid==='pack'&&parts[1])?parts[1]:'device';
     try{localStorage.setItem('dogear:embed:voice',eid+':'+voiceId);}catch(e){}
@@ -514,6 +548,40 @@ function init(mount){
       statusEl.textContent='Device voice · stops when the screen locks';
     }
   }
+  /* The pack-failure notice: NOT a status line. When the
+     voice pack cannot be downloaded, the reader falls back to
+     the device voice — a real downgrade (it stops at the lock
+     screen) — and the listener is told so in a box they cannot
+     miss, with the way back offered on the same face: the
+     retry resumes the download from the bytes already kept.
+     (Field lesson, 2026-12-07: the small status line alone
+     did not reach the listener as a message.) */
+  function showPackNotice(){
+    if(!noticeEl)return;
+    noticeText.textContent='The voice pack did not download, so you are hearing the device voice. '+
+      'It stops when the screen locks. What downloaded safely is kept — trying again picks up from there.';
+    noticeEl.hidden=false;
+  }
+  function hidePackNotice(){ if(noticeEl)noticeEl.hidden=true; }
+  function retryPack(){
+    hidePackNotice();
+    packFailed=false;
+    /* stop the device-voice reading where it stands; the
+       place is kept and the pack reading resumes from it */
+    gen++;disarm();unlock();
+    engine.cancel();
+    savePlace(idx);
+    state='idle';idx=0;clearHi();progress(-1);
+    packEngine.reset();
+    var saved=null;
+    try{saved=localStorage.getItem('dogear:embed:voice');}catch(e){}
+    var val=(saved&&saved.indexOf('pack:')===0)?saved:'pack:af_heart';
+    voiceSel.value=val;
+    applyVoice(val,false);
+    setPlay();
+    doPlay();
+  }
+  if(retryBtn)retryBtn.addEventListener('click',retryPack);
   function setPlay(){
     if(state==='playing'){play.textContent='\u23F8 Pause';}
     else if(state==='paused'){play.textContent='\u25B6 Resume';}
@@ -613,21 +681,25 @@ function init(mount){
              next press — a live gesture, with the pack now
              instant — start the reading cleanly. */
           state='idle';setPlay();
+          hidePackNotice();
           setStatus('Voice pack ready — press Play. It keeps reading with the screen locked.');
           return;
         }
         if(err){
           /* the pack cannot load here: fall back to the device
-             voice for this page, say so on the face, and still
-             read — the press must produce reading */
+             voice for this page, say so on the face — in the
+             notice box, not only the status line — and still
+             read: the press must produce reading */
           packFailed=true;
           engine=systemEngine;
           voiceSel.value='system:device';
           voiceId='device';
+          showPackNotice();
           beginFromPlace();
           setStatus();
           return;
         }
+        hidePackNotice();
         beginFromPlace();
       });
       return;
