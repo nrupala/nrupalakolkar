@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-07</updated>
+  <updated>2026-12-08</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Bridge We Cut on Purpose</title>
+    <link href="https://nrupalakolkar.com/blog/the-bridge-we-cut-on-purpose"/>
+    <id>https://nrupalakolkar.com/blog/the-bridge-we-cut-on-purpose</id>
+    <updated>2026-12-08</updated>
+    <summary>The work was finished. That was the problem. Between two stages sat a friendly back door that let flaws travel in whispers - so we built rooms, one door, and a bridge we cut on purpose.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>774 Tests Passed. Then the Footnotes Failed.</title>
     <link href="https://nrupalakolkar.com/blog/774-tests-passed-then-the-footnotes-failed"/>
