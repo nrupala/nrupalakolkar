@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-08</updated>
+  <updated>2026-12-09</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Test That Wasn't</title>
+    <link href="https://nrupalakolkar.com/blog/the-test-that-wasnt"/>
+    <id>https://nrupalakolkar.com/blog/the-test-that-wasnt</id>
+    <updated>2026-12-09</updated>
+    <summary>We ran a long, careful test at what we believed was a model's full depth - 131,072 tokens. Counted with its own tokenizer, the prompts held 79,255. The test we reported was never the test we ran.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Bridge We Cut on Purpose</title>
     <link href="https://nrupalakolkar.com/blog/the-bridge-we-cut-on-purpose"/>
