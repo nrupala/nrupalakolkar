@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-14</updated>
+  <updated>2026-12-15</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Enter Key That Did Nothing</title>
+    <link href="https://nrupalakolkar.com/blog/the-enter-key-that-did-nothing/"/>
+    <id>https://nrupalakolkar.com/blog/the-enter-key-that-did-nothing/</id>
+    <updated>2026-12-15</updated>
+    <summary>I pressed enter in a search box and nothing happened — twice, twelve days apart, because a good diagnosis had been filed where a fix should have been.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Message That Sat in My Own Inbox</title>
     <link href="https://nrupalakolkar.com/blog/the-message-that-sat-in-my-own-inbox/"/>
