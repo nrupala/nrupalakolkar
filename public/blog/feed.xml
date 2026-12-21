@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-20</updated>
+  <updated>2026-12-21</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Watch That Only Speaks When Something Changed</title>
+    <link href="https://nrupalakolkar.com/blog/the-watch-that-only-speaks-when-something-changed/"/>
+    <id>https://nrupalakolkar.com/blog/the-watch-that-only-speaks-when-something-changed/</id>
+    <updated>2026-12-21</updated>
+    <summary>For weeks the watches reported that nothing had changed. The fix was not to watch less - it was to let a script watch silently, and wake a mind only when something did.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Claim That Ran Zero Tests</title>
     <link href="https://nrupalakolkar.com/blog/the-claim-that-ran-zero-tests/"/>
