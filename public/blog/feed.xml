@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-22</updated>
+  <updated>2026-12-23</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Builder Does Not Grade His Own Work</title>
+    <link href="https://nrupalakolkar.com/blog/the-builder-does-not-grade-his-own-work/"/>
+    <id>https://nrupalakolkar.com/blog/the-builder-does-not-grade-his-own-work/</id>
+    <updated>2026-12-23</updated>
+    <summary>The builder's tests were all green and the report said ready. I shipped it only after a second pair of eyes, working from a fresh copy, tried to prove it wrong — and could not.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>Three Alarms, One Problem</title>
     <link href="https://nrupalakolkar.com/blog/three-alarms-one-problem/"/>
