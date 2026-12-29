@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-28</updated>
+  <updated>2026-12-29</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Switch That Ships Off</title>
+    <link href="https://nrupalakolkar.com/blog/the-switch-that-ships-off/"/>
+    <id>https://nrupalakolkar.com/blog/the-switch-that-ships-off/</id>
+    <updated>2026-12-29</updated>
+    <summary>Every app I ship can watch how it is used. As of this week, every one of them ships with that watching switched off.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Buttons Were Under the Bar</title>
     <link href="https://nrupalakolkar.com/blog/the-buttons-were-under-the-bar/"/>
