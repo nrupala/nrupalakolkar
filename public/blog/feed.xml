@@ -5,8 +5,18 @@
   <link href="https://nrupalakolkar.com/blog/feed.xml" rel="self"/>
   <link href="https://nrupalakolkar.com/blog/"/>
   <id>https://nrupalakolkar.com/blog/</id>
-  <updated>2026-12-29</updated>
+  <updated>2026-12-30</updated>
   <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  <entry>
+    <title>The Revoked Key That Came Back to Life</title>
+    <link href="https://nrupalakolkar.com/blog/the-revoked-key-that-came-back-to-life/"/>
+    <id>https://nrupalakolkar.com/blog/the-revoked-key-that-came-back-to-life/</id>
+    <updated>2026-12-30</updated>
+    <summary>The key was dead. We had killed it ourselves, on purpose, and the system agreed it was dead.</summary>
+    <author><name>Nrupal Akolkar</name></author>
+    <category term="engineering"/>
+    <rights>© 2026 2351485 ALBERTA INC. All rights reserved.</rights>
+  </entry>
   <entry>
     <title>The Switch That Ships Off</title>
     <link href="https://nrupalakolkar.com/blog/the-switch-that-ships-off/"/>
